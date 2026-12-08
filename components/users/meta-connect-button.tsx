@@ -160,7 +160,7 @@ export function MetaConnectButton({
           config_id: configId,
           response_type: "code",
           override_default_response_type: true,
-          extras: { setup: {}, featureType: "", sessionInfoVersion: "3" },
+          extras: { version: "v5", setup: {} },
         },
       )
     } catch (error: any) {
