@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Loader2, LogIn, Mail, Lock, AlertCircle } from "lucide-react"
+import { Loader2, LogIn, Mail, Lock, AlertCircle, Eye, EyeOff } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { GoogleSignInButton, AuthDivider } from "@/components/auth/google-sign-in-button"
 
@@ -21,6 +21,7 @@ const OAUTH_ERRORS: Record<string, string> = {
 export function LoginForm({ next, oauthError }: { next?: string; oauthError?: string }) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(oauthError ? OAUTH_ERRORS[oauthError] || OAUTH_ERRORS.oauth : null)
   const [formData, setFormData] = useState({
     email: "",
@@ -100,7 +101,7 @@ export function LoginForm({ next, oauthError }: { next?: string; oauthError?: st
               required
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              placeholder="admin@o-wms.com"
+              placeholder="name@example.com"
               className="h-11"
               disabled={loading}
               dir="ltr"
@@ -112,17 +113,31 @@ export function LoginForm({ next, oauthError }: { next?: string; oauthError?: st
               <Lock className="w-4 h-4 text-gray-500" />
               كلمة المرور
             </Label>
-            <Input
-              id="password"
-              type="password"
-              required
-              value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              placeholder="••••••••"
-              className="h-11"
-              disabled={loading}
-              dir="ltr"
-            />
+            <div className="relative" dir="ltr">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                required
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                placeholder="••••••••"
+                className="h-11 pr-11"
+                disabled={loading}
+                dir="ltr"
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:text-emerald-700"
+                aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                aria-pressed={showPassword}
+                title={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                disabled={loading}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           <Button
