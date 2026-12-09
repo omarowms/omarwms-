@@ -175,8 +175,26 @@ export async function getSubscriptionsForUsers(userIds: string[]) {
   }
 }
 
+const ALLOWED_HOSTS = [
+  "sendowms.com",
+  "www.sendowms.com",
+  "owms.site",
+  "www.owms.site",
+]
+
 export function siteOrigin(request?: Request) {
-  if (request) return new URL(request.url).origin
-  const configured = process.env.URL || process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL
+  if (request) {
+    const raw =
+      request.headers.get("x-original-host") ||
+      request.headers.get("x-forwarded-host") ||
+      ""
+    const host = raw.split(",")[0].trim().replace(/:\d+$/, "").toLowerCase()
+    if (ALLOWED_HOSTS.includes(host)) return `https://${host}`
+    return new URL(request.url).origin
+  }
+  const configured =
+    process.env.URL ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_APP_URL
   return (configured || "http://localhost:3000").replace(/\/$/, "")
 }
